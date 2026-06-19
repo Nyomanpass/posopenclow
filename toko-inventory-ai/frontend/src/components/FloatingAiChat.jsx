@@ -1,14 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react'
 import { api, readApiError } from '../lib/api'
 
-const starters = [
-  'Berapa jumlah transaksi hari ini?',
-  'Berapa omset hari ini?',
-  'Berapa stok masuk hari ini?',
-  'Hallo, berapa jumlah transaksi hari ini dan produk apa yang paling laris hari ini?',
-  'Tampilkan transaksi dari 2026-06-01 sampai 2026-06-19',
-]
-
 export default function FloatingAiChat() {
   const [open, setOpen] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -16,7 +8,7 @@ export default function FloatingAiChat() {
   const [messages, setMessages] = useState([
     {
       from: 'bot',
-      text: 'Halo, saya siap bantu cek data toko. Kamu bisa tanya natural seperti: "hallo, berapa jumlah transaksi hari ini dan produk apa yang paling laris hari ini?"',
+      text: 'Halo, saya siap bantu cek data toko.',
     },
   ])
   const scrollRef = useRef(null)
@@ -58,7 +50,7 @@ export default function FloatingAiChat() {
           <div className="flex items-center justify-between gap-3 bg-[linear-gradient(135deg,_#1c1917,_#57534e)] px-5 py-4 text-white">
             <div>
               <p className="text-xs uppercase tracking-[0.26em] text-amber-200">OpenClow Local</p>
-              <p className="mt-1 text-sm text-stone-200">Chat data toko via Ollama lokal</p>
+              <p className="mt-1 text-sm text-stone-200">Percakapan data toko via Ollama lokal</p>
             </div>
             <button
               onClick={() => setOpen(false)}
@@ -66,20 +58,6 @@ export default function FloatingAiChat() {
             >
               Tutup
             </button>
-          </div>
-
-          <div className="border-b border-stone-200 bg-stone-50 px-4 py-3">
-            <div className="flex flex-wrap gap-2">
-              {starters.map((starter) => (
-                <button
-                  key={starter}
-                  onClick={() => send(starter)}
-                  className="rounded-full border border-stone-200 bg-white px-3 py-2 text-left text-xs font-medium text-stone-700 transition hover:border-amber-300 hover:bg-amber-50"
-                >
-                  {starter}
-                </button>
-              ))}
-            </div>
           </div>
 
           <div ref={scrollRef} className="flex-1 space-y-4 overflow-auto bg-[#fcfbf7] px-4 py-4">
@@ -115,7 +93,7 @@ export default function FloatingAiChat() {
                 className="w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm outline-none transition focus:border-amber-400 focus:ring-4 focus:ring-amber-100"
                 value={text}
                 onChange={(event) => setText(event.target.value)}
-                placeholder="Contoh: hallo, berapa jumlah transaksi hari ini dan produk apa yang paling laris hari ini?"
+                placeholder="Tulis pertanyaanmu di sini..."
                 onKeyDown={(event) => {
                   if (event.key === 'Enter') {
                     event.preventDefault()
@@ -128,7 +106,7 @@ export default function FloatingAiChat() {
                 disabled={!canSend}
                 className="rounded-full bg-amber-500 px-5 py-3 text-sm font-semibold text-stone-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Kirim pertanyaan
+                Kirim
               </button>
             </div>
           </div>
@@ -138,7 +116,7 @@ export default function FloatingAiChat() {
       <button
         onClick={() => setOpen((current) => !current)}
         className="pointer-events-auto ml-auto flex h-16 w-16 items-center justify-center rounded-full bg-[linear-gradient(135deg,_#f59e0b,_#fb7185)] text-lg font-black text-stone-950 shadow-[0_18px_40px_-18px_rgba(245,158,11,0.9)] transition hover:scale-105"
-        title="Buka OpenClow Local"
+        title="Buka chat AI"
       >
         AI
       </button>

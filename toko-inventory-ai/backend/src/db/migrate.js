@@ -60,7 +60,7 @@ const statements = [
   `CREATE TABLE IF NOT EXISTS sale_items (
     id SERIAL PRIMARY KEY,
     sale_id INTEGER NOT NULL,
-    product_id INTEGER NOT NULL,
+    product_id INTEGER NOT NULL,                             
     quantity INTEGER NOT NULL,
     price NUMERIC NOT NULL,
     subtotal NUMERIC NOT NULL,

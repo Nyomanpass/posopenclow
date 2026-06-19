@@ -1,4 +1,5 @@
 import { pool } from '../../db/index.js';
+import { sqlNowInAppTimezone } from '../../utils/timezone.js';
 
 export const withTransaction = async (callback) => {
   const client = await pool.connect();
@@ -27,7 +28,7 @@ export const createSaleRow = async (client, payload) => {
   const res = await client.query(
     `INSERT INTO sales
       (invoice_number,total_amount,paid_amount,change_amount,payment_method,sale_date,created_by,created_at)
-     VALUES ($1,$2,$3,$4,$5,now(),$6,now())
+     VALUES ($1,$2,$3,$4,$5,${sqlNowInAppTimezone},$6,${sqlNowInAppTimezone})
      RETURNING *`,
     [
       payload.invoice_number,
@@ -71,7 +72,7 @@ export const insertSaleItem = async (client, payload) => {
 export const updateProductStock = async (client, productId, delta) => {
   const res = await client.query(
     `UPDATE products
-     SET stock = stock + $1, updated_at=now()
+     SET stock = stock + $1, updated_at=${sqlNowInAppTimezone}
      WHERE id=$2
      RETURNING *`,
     [delta, productId]
@@ -82,7 +83,7 @@ export const updateProductStock = async (client, productId, delta) => {
 export const insertStockMovement = async (client, payload) => {
   const res = await client.query(
     `INSERT INTO stock_movements (product_id,type,quantity,note,created_by,created_at)
-     VALUES ($1,$2,$3,$4,$5,now())
+     VALUES ($1,$2,$3,$4,$5,${sqlNowInAppTimezone})
      RETURNING *`,
     [payload.product_id, payload.type, payload.quantity, payload.note, payload.created_by]
   );

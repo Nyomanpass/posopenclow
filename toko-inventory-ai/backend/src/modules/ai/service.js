@@ -1,6 +1,7 @@
 import fetch from 'node-fetch';
 import dotenv from 'dotenv';
 import * as reports from '../reports/service.js';
+import { getDateInAppTimezone } from '../../utils/timezone.js';
 
 dotenv.config();
 
@@ -14,7 +15,7 @@ const formatCurrency = (value) =>
     maximumFractionDigits: 0,
   }).format(Number(value || 0));
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => getDateInAppTimezone(0);
 
 const supportedPrompt = `Saya bisa bantu jawab data toko seperti:
 - berapa jumlah transaksi hari ini
@@ -28,7 +29,7 @@ const supportedPrompt = `Saya bisa bantu jawab data toko seperti:
 - tampilkan transaksi dari 2026-06-01 sampai 2026-06-19
 - produk stok rendah`;
 
-const yesterday = () => new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+const yesterday = () => getDateInAppTimezone(-1);
 
 const parseJson = (value) => {
   try {
@@ -410,18 +411,55 @@ const synthesizeWithOllama = async (question, results) => {
   }
 };
 
+const chatFallbackWithOllama = async (question) => {
+  try {
+    const response = await fetch(`${OLLAMA_URL}/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: OLLAMA_MODEL,
+        stream: false,
+        messages: [
+          {
+            role: 'system',
+            content:
+              'Kamu adalah customer support toko yang ramah. Jika user hanya menyapa, balas singkat dan natural dalam bahasa Indonesia lalu arahkan dengan halus bahwa kamu bisa membantu cek transaksi, omset, stok masuk, stok rendah, atau produk terlaris. Jangan tampilkan daftar template panjang kecuali user memintanya.',
+          },
+          {
+            role: 'user',
+            content: question,
+          },
+        ],
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Fallback HTTP ${response.status}`);
+    }
+
+    const data = await response.json();
+    return data?.message?.content?.trim() || null;
+  } catch {
+    return null;
+  }
+};
+
 export const handleChat = async (text) => {
   const actionsFromOllama = await planWithOllama(text);
   const heuristicActions = detectIntentsHeuristically(text);
   const actions = uniqueActions([...actionsFromOllama, ...heuristicActions]);
 
   if (!actions.length) {
+    const ollamaFallback = await chatFallbackWithOllama(text);
     return {
-      mode: 'local',
-      answer: supportedPrompt,
+      mode: ollamaFallback ? 'ollama' : 'local',
+      answer:
+        ollamaFallback ||
+        'Halo, saya siap bantu. Kamu bisa langsung tanya soal transaksi, omset, stok masuk, stok rendah, atau produk paling laris.',
       data: {
         intent: 'unsupported',
         actions: [],
+        supportedPrompt,
       },
     };
   }

@@ -1,4 +1,5 @@
 import { pool } from '../../db/index.js';
+import { sqlNowInAppTimezone } from '../../utils/timezone.js';
 
 export const list = async () => {
   const client = await pool.connect();
@@ -34,7 +35,12 @@ export const getById = async (id) => {
 export const create = async ({ name }) => {
   const client = await pool.connect();
   try {
-    const res = await client.query('INSERT INTO categories (name,created_at,updated_at) VALUES ($1,now(),now()) RETURNING *', [name]);
+    const res = await client.query(
+      `INSERT INTO categories (name,created_at,updated_at)
+       VALUES ($1, ${sqlNowInAppTimezone}, ${sqlNowInAppTimezone})
+       RETURNING *`,
+      [name]
+    );
     return res.rows[0];
   } finally { client.release(); }
 };
@@ -42,7 +48,13 @@ export const create = async ({ name }) => {
 export const update = async (id, { name }) => {
   const client = await pool.connect();
   try {
-    const res = await client.query('UPDATE categories SET name=$1,updated_at=now() WHERE id=$2 RETURNING *', [name, id]);
+    const res = await client.query(
+      `UPDATE categories
+       SET name=$1, updated_at=${sqlNowInAppTimezone}
+       WHERE id=$2
+       RETURNING *`,
+      [name, id]
+    );
     return res.rows[0];
   } finally { client.release(); }
 };

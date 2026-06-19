@@ -9,7 +9,6 @@ const items = [
   { to: '/stock-in', label: 'Stok Masuk', hint: 'Barang masuk' },
   { to: '/sales', label: 'Penjualan', hint: 'Kasir & invoice' },
   { to: '/reports', label: 'Laporan', hint: 'Analitik harian' },
-  { to: '/ai', label: 'AI Assistant', hint: 'Chat data toko' },
 ]
 
 export default function Sidebar() {
@@ -26,24 +25,6 @@ export default function Sidebar() {
             <div>
               <p className="font-['Trebuchet_MS'] text-xl font-semibold tracking-tight">Toko Inventory AI</p>
               <p className="text-sm text-stone-300">Control center untuk operasional harian</p>
-            </div>
-          </div>
-
-          <div className="mt-6 rounded-3xl border border-white/10 bg-black/15 p-4">
-            <p className="text-xs uppercase tracking-[0.3em] text-amber-200/90">Snapshot</p>
-            <div className="mt-4 grid grid-cols-3 gap-3 text-center">
-              <div>
-                <p className="text-lg font-semibold text-white">128</p>
-                <p className="text-xs text-stone-400">SKU</p>
-              </div>
-              <div>
-                <p className="text-lg font-semibold text-white">24</p>
-                <p className="text-xs text-stone-400">Transaksi</p>
-              </div>
-              <div>
-                <p className="text-lg font-semibold text-white">6</p>
-                <p className="text-xs text-stone-400">Alert</p>
-              </div>
             </div>
           </div>
         </div>

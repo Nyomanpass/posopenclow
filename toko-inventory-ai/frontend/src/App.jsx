@@ -7,7 +7,6 @@ import Categories from './pages/Categories'
 import StockIn from './pages/StockIn'
 import Sales from './pages/Sales'
 import Reports from './pages/Reports'
-import AiAssistant from './pages/AiAssistant'
 import Sidebar from './components/Sidebar'
 import ProtectedRoute from './components/ProtectedRoute'
 import FloatingAiChat from './components/FloatingAiChat'
@@ -50,7 +49,6 @@ function AppLayout() {
             <Route path="/stock-in" element={<StockIn />} />
             <Route path="/sales" element={<Sales />} />
             <Route path="/reports" element={<Reports />} />
-            <Route path="/ai" element={<AiAssistant />} />
           </Routes>
           <FloatingAiChat />
         </main>

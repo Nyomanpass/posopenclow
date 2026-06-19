@@ -1,10 +1,17 @@
 import { pool } from '../../db/index.js';
 import ExcelJS from 'exceljs';
+import {
+  getDateInAppTimezone,
+  sqlTodayInAppTimezone,
+  sqlYesterdayInAppTimezone,
+} from '../../utils/timezone.js';
 
 export const getTodayTransactions = async () => {
   const client = await pool.connect();
   try {
-    const res = await client.query("SELECT * FROM sales WHERE DATE(sale_date)=CURRENT_DATE ORDER BY created_at DESC");
+    const res = await client.query(
+      `SELECT * FROM sales WHERE DATE(sale_date)=${sqlTodayInAppTimezone} ORDER BY created_at DESC`
+    );
     return res.rows;
   } finally { client.release(); }
 };
@@ -13,7 +20,7 @@ export const getYesterdayTransactions = async () => {
   const client = await pool.connect();
   try {
     const res = await client.query(
-      "SELECT * FROM sales WHERE DATE(sale_date)=CURRENT_DATE - INTERVAL '1 day' ORDER BY created_at DESC"
+      `SELECT * FROM sales WHERE DATE(sale_date)=${sqlYesterdayInAppTimezone} ORDER BY created_at DESC`
     );
     return res.rows;
   } finally { client.release(); }
@@ -22,7 +29,9 @@ export const getYesterdayTransactions = async () => {
 export const getTodayRevenue = async () => {
   const client = await pool.connect();
   try {
-    const res = await client.query("SELECT COALESCE(SUM(total_amount),0) as revenue FROM sales WHERE DATE(sale_date)=CURRENT_DATE");
+    const res = await client.query(
+      `SELECT COALESCE(SUM(total_amount),0) as revenue FROM sales WHERE DATE(sale_date)=${sqlTodayInAppTimezone}`
+    );
     return { revenue: res.rows[0].revenue };
   } finally { client.release(); }
 };
@@ -31,7 +40,7 @@ export const getYesterdayRevenue = async () => {
   const client = await pool.connect();
   try {
     const res = await client.query(
-      "SELECT COALESCE(SUM(total_amount),0) as revenue FROM sales WHERE DATE(sale_date)=CURRENT_DATE - INTERVAL '1 day'"
+      `SELECT COALESCE(SUM(total_amount),0) as revenue FROM sales WHERE DATE(sale_date)=${sqlYesterdayInAppTimezone}`
     );
     return { revenue: res.rows[0].revenue };
   } finally { client.release(); }
@@ -94,12 +103,12 @@ export const getTopSellingProductsByDateRange = async (start, end) => {
 };
 
 export const getTodayTopSellingProducts = async () => {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getDateInAppTimezone(0);
   return getTopSellingProductsByDateRange(today, today);
 };
 
 export const getYesterdayTopSellingProducts = async () => {
-  const date = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const date = getDateInAppTimezone(-1);
   return getTopSellingProductsByDateRange(date, date);
 };
 
@@ -109,7 +118,7 @@ export const getTodayStockIn = async () => {
     const res = await client.query(
       `SELECT COALESCE(SUM(quantity),0)::int AS total_quantity, COUNT(*)::int AS movement_count
        FROM stock_movements
-       WHERE type='in' AND DATE(created_at)=CURRENT_DATE`
+       WHERE type='in' AND DATE(created_at)=${sqlTodayInAppTimezone}`
     );
     return {
       total_quantity: Number(res.rows[0].total_quantity || 0),
@@ -126,7 +135,7 @@ export const getYesterdayStockIn = async () => {
     const res = await client.query(
       `SELECT COALESCE(SUM(quantity),0)::int AS total_quantity, COUNT(*)::int AS movement_count
        FROM stock_movements
-       WHERE type='in' AND DATE(created_at)=CURRENT_DATE - INTERVAL '1 day'`
+       WHERE type='in' AND DATE(created_at)=${sqlYesterdayInAppTimezone}`
     );
     return {
       total_quantity: Number(res.rows[0].total_quantity || 0),
@@ -140,12 +149,16 @@ export const getYesterdayStockIn = async () => {
 export const getReportSummary = async (start, end) => {
   const client = await pool.connect();
   try {
-    const effectiveStart = start || new Date().toISOString().slice(0, 10);
+    const effectiveStart = start || getDateInAppTimezone(0);
     const effectiveEnd = end || effectiveStart;
 
     const [todayRevenueRes, todayTransactionsRes, rangeSalesRes, lowStockRes, topSellingRes] = await Promise.all([
-      client.query("SELECT COALESCE(SUM(total_amount),0) AS revenue FROM sales WHERE DATE(sale_date)=CURRENT_DATE"),
-      client.query("SELECT COUNT(*)::int AS count FROM sales WHERE DATE(sale_date)=CURRENT_DATE"),
+      client.query(
+        `SELECT COALESCE(SUM(total_amount),0) AS revenue FROM sales WHERE DATE(sale_date)=${sqlTodayInAppTimezone}`
+      ),
+      client.query(
+        `SELECT COUNT(*)::int AS count FROM sales WHERE DATE(sale_date)=${sqlTodayInAppTimezone}`
+      ),
       client.query(
         `SELECT COUNT(*)::int AS count, COALESCE(SUM(total_amount),0) AS revenue
          FROM sales
